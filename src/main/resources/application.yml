@@ -1,0 +1,19 @@
+# 应用基础配置
+spring:
+  application:
+    name: spring-log-demo
+
+# 服务端口配置
+server:
+  port: 8080
+
+# 日志级别配置（可动态修改，无需修改logback配置）
+logging:
+  level:
+    root: INFO
+    com.example.log.controller: DEBUG
+    com.example.log.service: INFO
+    # 可以单独配置某个类的日志级别
+    # com.example.log.service.UserService: DEBUG
+  # 日志文件路径（会被logback配置引用）
+  path: ./logs

@@ -1,0 +1,43 @@
+# 应用基础配置
+spring:
+  application:
+    name: spring-log-demo
+
+server:
+  port: 8080
+
+# ************************** 方案三：动态日志配置（只需要在这里加配置，不需要改代码
+log:
+  # 全局日志配置
+  log-path: ./logs
+  max-history: 30
+  max-file-size: 100MB
+  total-size-cap: 10GB
+
+  # 模块列表，新增模块只需要在这里加一行
+  modules:
+    # 控制器模块
+    - name: controller
+      package-name: com.example.log.controller
+      level: DEBUG
+    # 服务模块
+    - name: service
+      package-name: com.example.log.service
+      level: INFO
+    # 订单模块
+    - name: order
+      package-name: com.example.log.order
+      level: INFO
+    # 支付模块
+    - name: payment
+      package-name: com.example.log.payment
+      level: INFO
+    # 用户模块
+    - name: user
+      package-name: com.example.log.user
+      level: WARN
+
+# 日志级别配置
+logging:
+  level:
+    root: INFO

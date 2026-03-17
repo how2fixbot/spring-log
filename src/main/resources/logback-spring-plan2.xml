@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds" debug="false">
+    <!-- 基础常量配置 -->
+    <property name="LOG_PATH" value="${LOG_PATH:-./logs}"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"/>
+    <property name="CHARSET" value="UTF-8"/>
+
+    <!-- 控制台输出 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>${CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- ************************** 核心：SiftingAppender动态生成日志 ************************** -->
+    <!-- 不需要提前配置每个模块，通过MDC的module参数自动创建对应日志文件 -->
+    <appender name="DYNAMIC_MODULE_APPENDER" class="ch.qos.logback.classic.sift.SiftingAppender">
+        <!-- 区分不同模块的key -->
+        <discriminator>
+            <key>module</key>
+            <defaultValue>default</defaultValue>
+        </discriminator>
+
+        <!-- 每个模块动态生成的Appender模板 -->
+        <sift>
+            <appender name="${module}-FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+                <file>${LOG_PATH}/${module}.log</file>
+                <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                    <FileNamePattern>${LOG_PATH}/${module}.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
+                    <maxFileSize>100MB</maxFileSize>
+                    <maxHistory>30</maxHistory>
+                    <totalSizeCap>10GB</totalSizeCap>
+                </rollingPolicy>
+                <encoder>
+                    <pattern>${LOG_PATTERN}</pattern>
+                    <charset>${CHARSET}</charset>
+                </encoder>
+            </appender>
+        </sift>
+    </appender>
+
+    <!-- ************************** Logger配置 ************************** -->
+    <!-- 所有业务日志都走动态Appender -->
+    <logger name="com.example.log" level="INFO" additivity="false">
+        <appender-ref ref="DYNAMIC_MODULE_APPENDER"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 根日志 -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

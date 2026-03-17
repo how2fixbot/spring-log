@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration scan="true" scanPeriod="60 seconds" debug="false">
+    <!-- 基础常量配置 -->
+    <property name="LOG_PATH" value="${LOG_PATH:-./logs}"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"/>
+    <property name="CHARSET" value="UTF-8"/>
+
+    <!-- ************************** 核心：抽取公共滚动策略 ************************** -->
+    <!-- 所有日志复用相同的滚动策略，只需要替换文件名即可 -->
+    <property name="DEFAULT_ROLLING_POLICY" value='
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <FileNamePattern>${LOG_PATH}/%s.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
+            <maxFileSize>100MB</maxFileSize>
+            <maxHistory>30</maxHistory>
+            <totalSizeCap>10GB</totalSizeCap>
+        </rollingPolicy>
+    '/>
+
+    <!-- 公共Encoder配置 -->
+    <property name="DEFAULT_ENCODER" value='
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>${CHARSET}</charset>
+        </encoder>
+    '/>
+
+    <!-- 控制台输出 -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        ${DEFAULT_ENCODER}
+    </appender>
+
+    <!-- ************************** 新增日志只需要3行配置 ************************** -->
+    <!-- 1. 控制器日志 -->
+    <appender name="CONTROLLER_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/controller.log</file>
+        ${DEFAULT_ROLLING_POLICY.replace('%s', 'controller')}
+        ${DEFAULT_ENCODER}
+    </appender>
+
+    <!-- 2. 服务层日志 -->
+    <appender name="SERVICE_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/service.log</file>
+        ${DEFAULT_ROLLING_POLICY.replace('%s', 'service')}
+        ${DEFAULT_ENCODER}
+    </appender>
+
+    <!-- 3. 订单模块日志（新增只需要3行） -->
+    <appender name="ORDER_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/order.log</file>
+        ${DEFAULT_ROLLING_POLICY.replace('%s', 'order')}
+        ${DEFAULT_ENCODER}
+    </appender>
+
+    <!-- 4. 支付模块日志（新增只需要3行） -->
+    <appender name="PAYMENT_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/payment.log</file>
+        ${DEFAULT_ROLLING_POLICY.replace('%s', 'payment')}
+        ${DEFAULT_ENCODER}
+    </appender>
+
+    <!-- ************************** Logger配置 ************************** -->
+    <logger name="com.example.log.controller" level="INFO" additivity="false">
+        <appender-ref ref="CONTROLLER_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.example.log.service" level="INFO" additivity="false">
+        <appender-ref ref="SERVICE_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.example.log.order" level="INFO" additivity="false">
+        <appender-ref ref="ORDER_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <logger name="com.example.log.payment" level="INFO" additivity="false">
+        <appender-ref ref="PAYMENT_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 根日志 -->
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>
