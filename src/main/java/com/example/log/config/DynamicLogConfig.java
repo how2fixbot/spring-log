@@ -6,7 +6,6 @@ import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.encoder.PatternLayoutEncoder;
 import ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy;
 import ch.qos.logback.core.rolling.RollingFileAppender;
-import ch.qos.logback.core.util.FileSize;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -66,8 +65,8 @@ public class DynamicLogConfig implements InitializingBean {
         rollingPolicy.setParent(appender);
         rollingPolicy.setFileNamePattern(logPath + "/" + module.getName() + ".%d{yyyy-MM-dd}.%i.log.gz");
         rollingPolicy.setMaxHistory(maxHistory);
-        rollingPolicy.setMaxFileSize(FileSize.valueOf(maxFileSize));
-        rollingPolicy.setTotalSizeCap(FileSize.valueOf(totalSizeCap));
+        rollingPolicy.setMaxFileSize(maxFileSize);
+        rollingPolicy.setTotalSizeCap(totalSizeCap);
         rollingPolicy.start();
 
         // 3. 设置编码器

@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 配置scan=true，60秒自动刷新配置 -->
 <configuration scan="true" scanPeriod="60 seconds" debug="false">
-    <!-- 定义常量 -->
+    <!-- **************************** 公共基础配置 **************************** -->
     <property name="LOG_PATH" value="${LOG_PATH:-./logs}"/>
     <property name="APP_NAME" value="spring-log-demo"/>
     <!-- 全局日志格式 -->
     <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"/>
     <property name="CHARSET" value="UTF-8"/>
+
+    <!-- **************************** 公共滚动策略配置（统一管理，修改一处全部生效） **************************** -->
+    <property name="COMMON_MAX_FILE_SIZE" value="100MB"/>
+    <property name="COMMON_MAX_HISTORY" value="30"/>
+    <property name="COMMON_TOTAL_SIZE_CAP" value="10GB"/>
+
+    <!-- **************************** 公共模板配置：单个Appender通用配置模板 **************************** -->
+    <!-- 文件名变量使用方式：${MODULE_NAME} 会自动替换为实际模块名 -->
+    <property name="APPENDER_FILE_PATTERN" value="${LOG_PATH}/${MODULE_NAME}.%d{yyyy-MM-dd}.%i.log.gz"/>
 
     <!-- 控制台输出配置 -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
@@ -40,9 +49,9 @@
         <file>${LOG_PATH}/controller.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <FileNamePattern>${LOG_PATH}/controller.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
-            <maxFileSize>100MB</maxFileSize>
-            <maxHistory>30</maxHistory>
-            <totalSizeCap>10GB</totalSizeCap>
+            <maxFileSize>${COMMON_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${COMMON_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${COMMON_TOTAL_SIZE_CAP}</totalSizeCap>
         </rollingPolicy>
         <encoder>
             <pattern>${LOG_PATTERN}</pattern>
@@ -55,9 +64,9 @@
         <file>${LOG_PATH}/service.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <FileNamePattern>${LOG_PATH}/service.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
-            <maxFileSize>100MB</maxFileSize>
-            <maxHistory>30</maxHistory>
-            <totalSizeCap>10GB</totalSizeCap>
+            <maxFileSize>${COMMON_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${COMMON_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${COMMON_TOTAL_SIZE_CAP}</totalSizeCap>
         </rollingPolicy>
         <encoder>
             <pattern>${LOG_PATTERN}</pattern>
@@ -70,9 +79,54 @@
         <file>${LOG_PATH}/special-class.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
             <FileNamePattern>${LOG_PATH}/special-class.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
-            <maxFileSize>100MB</maxFileSize>
-            <maxHistory>30</maxHistory>
-            <totalSizeCap>10GB</totalSizeCap>
+            <maxFileSize>${COMMON_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${COMMON_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${COMMON_TOTAL_SIZE_CAP}</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>${CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- 订单模块独立日志配置 -->
+    <appender name="ORDER_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/order.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <FileNamePattern>${LOG_PATH}/order.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
+            <maxFileSize>${COMMON_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${COMMON_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${COMMON_TOTAL_SIZE_CAP}</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>${CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- 支付模块独立日志配置 -->
+    <appender name="PAYMENT_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/payment.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <FileNamePattern>${LOG_PATH}/payment.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
+            <maxFileSize>${COMMON_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${COMMON_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${COMMON_TOTAL_SIZE_CAP}</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>${LOG_PATTERN}</pattern>
+            <charset>${CHARSET}</charset>
+        </encoder>
+    </appender>
+
+    <!-- 用户模块独立日志配置 -->
+    <appender name="USER_FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_PATH}/user.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <FileNamePattern>${LOG_PATH}/user.%d{yyyy-MM-dd}.%i.log.gz</FileNamePattern>
+            <maxFileSize>${COMMON_MAX_FILE_SIZE}</maxFileSize>
+            <maxHistory>${COMMON_MAX_HISTORY}</maxHistory>
+            <totalSizeCap>${COMMON_TOTAL_SIZE_CAP}</totalSizeCap>
         </rollingPolicy>
         <encoder>
             <pattern>${LOG_PATTERN}</pattern>
@@ -85,17 +139,50 @@
         <appender-ref ref="CONTROLLER_FILE"/>
         <appender-ref ref="CONSOLE"/> <!-- 可选：同时输出到控制台 -->
     </logger>
+    <!-- 按模块名方式控制器日志路由到CONTROLLER_FILE（适配枚举使用） -->
+    <logger name="controller" level="INFO" additivity="false">
+        <appender-ref ref="CONTROLLER_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
 
     <!-- 配置服务包日志路由到SERVICE_FILE -->
     <logger name="com.example.log.service" level="INFO" additivity="false">
         <appender-ref ref="SERVICE_FILE"/>
         <appender-ref ref="CONSOLE"/> <!-- 可选：同时输出到控制台 -->
     </logger>
+    <!-- 按模块名方式服务层日志路由到SERVICE_FILE（适配枚举使用） -->
+    <logger name="service" level="INFO" additivity="false">
+        <appender-ref ref="SERVICE_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
 
     <!-- 配置特定类日志路由到SPECIAL_CLASS_FILE -->
     <logger name="com.example.log.service.UserService" level="DEBUG" additivity="false">
         <appender-ref ref="SPECIAL_CLASS_FILE"/>
         <appender-ref ref="CONSOLE"/> <!-- 可选：同时输出到控制台 -->
+    </logger>
+    <!-- 按模块名方式特定类日志路由到SPECIAL_CLASS_FILE（适配枚举使用） -->
+    <logger name="special-class" level="DEBUG" additivity="false">
+        <appender-ref ref="SPECIAL_CLASS_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 订单模块日志配置（适配枚举使用） -->
+    <logger name="order" level="INFO" additivity="false">
+        <appender-ref ref="ORDER_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 支付模块日志配置（适配枚举使用） -->
+    <logger name="payment" level="INFO" additivity="false">
+        <appender-ref ref="PAYMENT_FILE"/>
+        <appender-ref ref="CONSOLE"/>
+    </logger>
+
+    <!-- 用户模块日志配置（适配枚举使用） -->
+    <logger name="user" level="WARN" additivity="false">
+        <appender-ref ref="USER_FILE"/>
+        <appender-ref ref="CONSOLE"/>
     </logger>
 
     <!-- 根日志配置 -->

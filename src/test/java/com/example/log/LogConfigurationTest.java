@@ -2,24 +2,27 @@ package com.example.log;
 
 import com.example.log.controller.TestController;
 import com.example.log.service.UserService;
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.junit4.SpringRunner;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 
 /**
  * 日志配置测试类，验证日志是否正确输出到对应文件
  */
+@RunWith(SpringRunner.class)
 @SpringBootTest
-class LogConfigurationTest {
+public class LogConfigurationTest {
 
     private static final Logger logger = LoggerFactory.getLogger(LogConfigurationTest.class);
 
